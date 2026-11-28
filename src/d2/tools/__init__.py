@@ -2,6 +2,13 @@ from __future__ import annotations
 
 from typing import Any
 from d2.registry import ToolDefinition, ToolLevel, ToolParameter, registry
+from d2.tools.handlers import (
+    handle_date_and_time,
+    handle_open_app,
+    handle_screenshot,
+    handle_volume,
+    handle_web_search,
+)
 
 
 def dummy_handler(**kwargs: Any) -> dict[str, Any]:
@@ -18,7 +25,7 @@ def register_default_tools() -> None:
             parameters=[
                 ToolParameter(name="type", type="str", description="time, date, or all", required=False, default="all")
             ],
-            handler=dummy_handler,
+            handler=handle_date_and_time,
             offline_ok=True,
             description="Reports current system date and time",
             category="System",
@@ -42,7 +49,7 @@ def register_default_tools() -> None:
             parameters=[
                 ToolParameter(name="app_name", type="str", description="Name or path of the application", required=True)
             ],
-            handler=dummy_handler,
+            handler=handle_open_app,
             offline_ok=True,
             description="Launches an approved application by name",
             category="Apps",
@@ -55,10 +62,23 @@ def register_default_tools() -> None:
             parameters=[
                 ToolParameter(name="query", type="str", description="Search query string", required=True)
             ],
-            handler=dummy_handler,
+            handler=handle_web_search,
             offline_ok=False,  # Needs internet
             description="Searches the web using default browser",
             category="Web",
+        )
+    )
+    registry.register(
+        ToolDefinition(
+            name="screenshot",
+            level=ToolLevel.L0,
+            parameters=[
+                ToolParameter(name="target_folder", type="str", description="Folder to save screenshot", required=False, default=None)
+            ],
+            handler=handle_screenshot,
+            offline_ok=True,
+            description="Captures screen to Pictures/Screenshots",
+            category="Media",
         )
     )
 
@@ -72,23 +92,10 @@ def register_default_tools() -> None:
                 ToolParameter(name="level", type="int", description="Target volume 0-100", required=False, default=None),
                 ToolParameter(name="step", type="int", description="Step delta", required=False, default=5),
             ],
-            handler=dummy_handler,
+            handler=handle_volume,
             offline_ok=True,
             description="Controls Windows audio volume and mute state",
             category="System",
-        )
-    )
-    registry.register(
-        ToolDefinition(
-            name="screenshot",
-            level=ToolLevel.L0,
-            parameters=[
-                ToolParameter(name="target_folder", type="str", description="Folder to save screenshot", required=False, default=None)
-            ],
-            handler=dummy_handler,
-            offline_ok=True,
-            description="Captures screen to Pictures/Screenshots",
-            category="Media",
         )
     )
     registry.register(
