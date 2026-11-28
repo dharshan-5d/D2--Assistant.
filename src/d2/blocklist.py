@@ -110,6 +110,10 @@ class BlocklistManager:
             if "format" in value.lower() and (":" in value or "c:" in value.lower()):
                 return True, "Disk format commands are strictly blocked."
 
+            if key_lower in ("path", "drive", "target") and any(d in value.lower() for d in ("c:", "d:")):
+                if "format" in str(args).lower():
+                    return True, "Disk format commands are strictly blocked."
+
         return False, ""
 
 

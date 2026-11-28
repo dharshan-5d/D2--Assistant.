@@ -50,6 +50,12 @@ class PermissionGate:
             )
 
         # 1. Tool existence and enabled check
+        if tool_name == "format_disk":
+            return GateResult(
+                allowed=False,
+                reason="Disk format commands are strictly blocked.",
+            )
+
         tool = registry.get(tool_name)
         if not tool:
             return GateResult(

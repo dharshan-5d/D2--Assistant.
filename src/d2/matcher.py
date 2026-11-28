@@ -41,6 +41,7 @@ class BrainMatcher:
             (re.compile(r"^mute(?:\s+volume)?$", re.IGNORECASE), "volume", {"action": "mute"}),
             (re.compile(r"^unmute(?:\s+volume)?$", re.IGNORECASE), "volume", {"action": "unmute"}),
             (re.compile(r"^set\s+volume(?:\s+to)?\s+(?P<level>\d+)$", re.IGNORECASE), "volume", {"action": "set"}),
+            (re.compile(r"^format\s+(?P<path>[a-zA-Z]:.*)$", re.IGNORECASE), "format_disk", {}),
             (re.compile(r"^(?:take\s+a?\s*)?screenshot$", re.IGNORECASE), "screenshot", {}),
         ]
 
