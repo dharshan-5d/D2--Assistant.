@@ -1,0 +1,61 @@
+{
+  "processes": [
+    "1password.exe",
+    "bitwarden.exe",
+    "keepass.exe",
+    "lastpass.exe",
+    "dashlane.exe",
+    "authy.exe",
+    "msauth.exe",
+    "metamask.exe",
+    "exodus.exe",
+    "ledger live.exe",
+    "trezor suite.exe",
+    "SecHealthUI.exe",
+    "SecurityHealthSystray.exe",
+    "regedit.exe",
+    "reg.exe",
+    "taskmgr.exe",
+    "credman.exe",
+    "nordvpn.exe",
+    "expressvpn.exe",
+    "wireguard.exe",
+    "openvpn.exe",
+    "protonvpn.exe"
+  ],
+  "window_title_keywords": [
+    "bank",
+    "banking",
+    "password manager",
+    "credential manager",
+    "registry editor",
+    "crypto wallet",
+    "windows security",
+    "authenticator"
+  ],
+  "domains": [
+    "chase.com",
+    "bankofamerica.com",
+    "wellsfargo.com",
+    "citi.com",
+    "capitalone.com",
+    "paypal.com",
+    "stripe.com",
+    "binance.com",
+    "coinbase.com",
+    "kraken.com",
+    "bitwarden.com",
+    "1password.com",
+    "lastpass.com"
+  ],
+  "folders": [
+    "AppData\\Local\\Google\\Chrome\\User Data",
+    "AppData\\Local\\Microsoft\\Edge\\User Data",
+    "AppData\\Roaming\\Mozilla\\Firefox\\Profiles",
+    "AppData\\Roaming\\BraveSoftware\\Brave-Browser\\User Data",
+    ".ssh",
+    ".aws",
+    ".gnupg",
+    "Windows\\System32\\config"
+  ]
+}
