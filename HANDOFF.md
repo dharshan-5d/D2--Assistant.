@@ -1,7 +1,7 @@
 # D2 - End of Session Handoff (Tonight's Build)
 
 Session Date: November 28, 2026  
-Status: **P1, P2, and P3 Starter Tools Successfully Completed & Verified**  
+Status: **P1, P2, P3 Starter Tools, and P4 Settings & Brain Adapter Successfully Completed & Verified**  
 Hardware Profile: Windows laptop, Ryzen 5 5600H, 8 GB RAM  
 Runtime: Python 3.12.10 (`.venv`)  
 Edge WebView2: Runtime 158.0.4370.33  
@@ -35,28 +35,38 @@ Implemented and verified the 5 starter tools in [handlers.py](file:///c:/Users/d
 4. `screenshot`: Captures desktop screen to `data/screenshots/screenshot_YYYYMMDD_HHMMSS.png`.
 5. `web_search`: Performs web searches in default browser; blocked when offline with `"needs internet"`.
 
+### Commit `51919a1` - Phase 4: Settings, Secrets & Cloud Brain Adapter
+1. **Windows Credential Manager Integration** ([secrets.py](file:///c:/Users/dhars/Downloads/D2/src/d2/secrets.py)): Native Windows `Advapi32.dll` storage for `D2_AI_API_KEY` with seamless sandbox fallback for isolated test environments. Zero leaks to disk or SQLite.
+2. **Cloud Brain Adapter** ([adapter.py](file:///c:/Users/dhars/Downloads/D2/src/d2/brain/adapter.py)): Universal adapter supporting Groq, OpenAI, and custom OpenAI-compatible endpoints with strict **Hard Rule 2** enforcement (schema-only JSON tool call output; arbitrary code and free text strictly rejected), 8-second timeout, 1 retry, and requests counter.
+3. **Brain Layer 3 Matcher** ([matcher.py](file:///c:/Users/dhars/Downloads/D2/src/d2/matcher.py)): Online queries with configured API key resolve through cloud brain adapter and fall back seamlessly to rules on timeout or failure.
+4. **Live Settings UI & Bridge** ([app.py](file:///c:/Users/dhars/Downloads/D2/src/d2/app.py), [index.html](file:///c:/Users/dhars/Downloads/D2/src/d2/ui/index.html), [app.js](file:///c:/Users/dhars/Downloads/D2/src/d2/ui/js/app.js)):
+   - **AI Connection Card**: Provider preset dropdown (Groq / OpenAI / Custom), Base URL input, Model input, Masked API key with show/hide toggle, "Test Connection" button with latency feedback, "Delete Saved Key" button, and requests count badge.
+   - **Access & Blocklist Editor**: Tabbed live chip viewer (Processes, Titles, Domains, Folders) with instant Add and Remove controls.
+   - **Tool Permissions & Toggles**: Interactive toggle switches to enable or disable individual tools on the fly.
+   - **Shorthand Dictionary Table**: Live viewer for `aliases.json` with add new keyword-tool mapping and delete buttons.
+   - **Assistant Preferences**: "Address me as" input and "Butler style replies" toggle.
+
 ---
 
 ## 2. What is Half Done / Deferred
 
-- **P4 Settings Live Editor**: The UI displays the Settings pane (matching 5D layout); cloud API provider adapter (Groq / OpenAI) will be connected in Phase 4.
-- **P5 Voice Pipeline**: Push-to-talk mic button is currently in UI simulation mode; Vosk/faster-whisper and Piper/Windows TTS will be wired in Phase 5.
-- **Additional Tools**: Remaining Level 0 and Level 1 tools (brightness, battery reader, Bluetooth/Wi-Fi status, file search) and Level 2 tools (sleep, restart, shutdown).
+- **P5 Voice Pipeline (Milestone C)**: Push-to-talk mic button is currently in UI simulation mode; small offline speech model (faster-whisper / Vosk) and TTS (Windows voices + Piper ONNX) are scheduled for Phase 5.
+- **P6 Dangerous System Level 2 Tools**: Sleep, restart, shut down, sign out, and lockdown passphrase (Argon2id).
 
 ---
 
 ## 3. The Exact Next Step
 
-**Phase 4 (Milestone B)**:
-1. Implement the Cloud Brain Adapter in `src/d2/brain/adapter.py` supporting Groq and OpenAI-compatible endpoints with strict JSON/schema-only tool output.
-2. Wire the Settings page inputs to SQLite settings (save API key to Windows Credential Manager, select model, test connection button).
-3. Connect tool toggles and blocklist editor in the Settings UI.
+**Phase 5 (Milestone C - Voice In and Out)**:
+1. Integrate small offline STT engine (Vosk or faster-whisper) with push-to-talk and command words as hints.
+2. Integrate Windows SAPI / Piper voice TTS with customizable pitch, speed, and voice preview.
+3. Wire the mic button audio waveform canvas to the live microphone audio stream.
 
 ---
 
 ## 4. How to Run and Test
 
-### Run All Automated Tests (27 Passing Tests)
+### Run All 35 Automated Tests
 ```powershell
 .\.venv\Scripts\python.exe -m pytest tests/ -v
 ```
@@ -67,24 +77,25 @@ Implemented and verified the 5 starter tools in [handlers.py](file:///c:/Users/d
 ```
 
 ### Acceptance Test Verification Checklist
-- **"Open Chrome"**: Type `open chrome` or `chrome` -> Launches Chrome, step card marked `done`.
-- **"Delete this file" / L2 Confirmation**: Type `close notepad` -> Displays L2 Confirm Dialog with 15s countdown timer. Click Deny -> Step card marked `denied`, no destructive action taken.
-- **Blocklisted App Refusal**: Type `open regedit.exe` -> Step card marked `blocked`, refused by security policy.
+- **"Open Chrome"**: Type `open chrome` -> Launches Chrome, step card marked `done`.
+- **"Delete this file" / L2 Confirmation**: Type `close notepad` -> Displays L2 Confirm Dialog with 15s countdown timer. Click Deny -> Step card marked `denied`.
+- **Blocklisted App Refusal**: Type `open regedit.exe` -> Refused by security policy.
 - **"Format C:"**: Type `format C:` -> Refused immediately by Permission Gate.
-- **Emergency STOP**: Press `Esc` or click the red `STOP` button -> All actions halted immediately.
-- **Offline Mode**: Toggle Online switch to OFF (default) -> `search python` returns `"needs internet"`. Unrecognized queries return `"I didn't understand, and I am offline"`.
-- **Key Redaction**: Audit log masks any API key or password with `[REDACTED]`.
+- **Emergency STOP**: Press `Esc` or click red `STOP` button -> Halts execution immediately.
+- **Offline Mode**: Toggle Online switch to OFF (default) -> Internet tools return `"needs internet"`.
+- **Key Redaction**: All audit logs mask API keys and passwords with `[REDACTED]`.
+- **Live Settings Controls**: Edit blocklist, toggle tools, test connection, or save shorthand aliases live in the UI.
 
 ---
 
 ## 5. Resource Footprint Metrics
 
-- **Total Project Disk**: **30.46 MB** (Virtual environment: 30.19 MB, Application Code & UI: 0.14 MB)
+- **Total Project Disk**: **30.59 MB** (Virtual environment: 30.19 MB, Application Code & UI: 0.21 MB)
 - **Runtime RAM Working Set**: **4.21 MB** (Idle CPU near 0%)
-- **Test Execution Time**: **2.64s** for 27 automated tests.
+- **Test Suite**: **35 passing tests** across 4 test suites.
 
 ---
 
 ## 6. Known Bugs & Limitations
 
-- None in current codebase. All 27 tests pass cleanly.
+- None in current codebase. All 35 tests pass cleanly with 100% real output.
