@@ -16,6 +16,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (targetViewId === "tools") loadTools();
     if (targetViewId === "logs") loadLogs();
+    if (targetViewId === "settings") loadSettings();
   }
 
   navBtns.forEach(btn => {
@@ -330,6 +331,302 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const refreshLogsBtn = document.getElementById("refreshLogsBtn");
   if (refreshLogsBtn) refreshLogsBtn.addEventListener("click", loadLogs);
+
+  // --------------------------------------------------------------------------
+  // Settings Management (AI, Blocklist, Tool Toggles, Aliases)
+  // --------------------------------------------------------------------------
+  let currentBlocklist = {};
+  let activeBlocklistCategory = "processes";
+
+  async function loadSettings() {
+    loadBrainSettings();
+    loadBlocklist();
+    loadToolToggles();
+    loadAliases();
+  }
+
+  async function loadBrainSettings() {
+    if (!window.pywebview || !window.pywebview.api) return;
+    try {
+      const s = await window.pywebview.api.get_brain_settings();
+      const sel = document.getElementById("brainProviderSelect");
+      if (sel) sel.value = s.provider || "groq";
+
+      const urlInput = document.getElementById("brainBaseUrlInput");
+      if (urlInput) urlInput.value = s.base_url || "";
+
+      const modelInput = document.getElementById("brainModelInput");
+      if (modelInput) modelInput.value = s.model || "";
+
+      const keyInput = document.getElementById("brainApiKeyInput");
+      if (keyInput) {
+        keyInput.value = s.masked_key || "";
+        keyInput.placeholder = s.has_key ? "Saved, leave empty to keep" : "Enter API key";
+      }
+
+      const reqBadge = document.getElementById("requestsCountBadge");
+      if (reqBadge) reqBadge.textContent = `${s.requests_count || 0} requests`;
+    } catch (e) {
+      console.error("Failed to load brain settings:", e);
+    }
+  }
+
+  // Provider preset selection
+  const brainProviderSelect = document.getElementById("brainProviderSelect");
+  if (brainProviderSelect) {
+    brainProviderSelect.addEventListener("change", (e) => {
+      const p = e.target.value;
+      const urlInput = document.getElementById("brainBaseUrlInput");
+      const modelInput = document.getElementById("brainModelInput");
+      if (p === "groq") {
+        if (urlInput) urlInput.value = "https://api.groq.com/openai/v1";
+        if (modelInput) modelInput.value = "llama-3.3-70b-versatile";
+      } else if (p === "openai") {
+        if (urlInput) urlInput.value = "https://api.openai.com/v1";
+        if (modelInput) modelInput.value = "gpt-4o-mini";
+      }
+    });
+  }
+
+  // Save AI Settings
+  const saveBrainSettingsBtn = document.getElementById("saveBrainSettingsBtn");
+  if (saveBrainSettingsBtn) {
+    saveBrainSettingsBtn.addEventListener("click", async () => {
+      if (!window.pywebview || !window.pywebview.api) return;
+      const p = document.getElementById("brainProviderSelect").value;
+      const u = document.getElementById("brainBaseUrlInput").value;
+      const m = document.getElementById("brainModelInput").value;
+      const k = document.getElementById("brainApiKeyInput").value;
+
+      try {
+        await window.pywebview.api.save_brain_settings(p, u, m, k);
+        showFeedback("Settings saved successfully.", "success");
+        loadBrainSettings();
+      } catch (err) {
+        showFeedback(`Failed to save: ${err}`, "error");
+      }
+    });
+  }
+
+  // Test Connection
+  const testBrainConnectionBtn = document.getElementById("testBrainConnectionBtn");
+  if (testBrainConnectionBtn) {
+    testBrainConnectionBtn.addEventListener("click", async () => {
+      if (!window.pywebview || !window.pywebview.api) return;
+      showFeedback("Testing connection...", "success");
+      try {
+        const res = await window.pywebview.api.test_brain_connection();
+        if (res.ok) {
+          showFeedback(`Connected to ${res.model || "provider"} (${res.latency_ms}ms)!`, "success");
+        } else {
+          showFeedback(`Connection failed: ${res.error}`, "error");
+        }
+      } catch (err) {
+        showFeedback(`Test failed: ${err}`, "error");
+      }
+    });
+  }
+
+  // Delete API Key
+  const deleteApiKeyBtn = document.getElementById("deleteApiKeyBtn");
+  if (deleteApiKeyBtn) {
+    deleteApiKeyBtn.addEventListener("click", async () => {
+      if (!window.pywebview || !window.pywebview.api) return;
+      try {
+        await window.pywebview.api.remove_api_key();
+        showFeedback("API key removed from Windows Credential Manager.", "success");
+        loadBrainSettings();
+      } catch (err) {
+        showFeedback(`Delete failed: ${err}`, "error");
+      }
+    });
+  }
+
+  // Toggle API Key visibility
+  const toggleApiKeyVisibilityBtn = document.getElementById("toggleApiKeyVisibilityBtn");
+  const brainApiKeyInput = document.getElementById("brainApiKeyInput");
+  if (toggleApiKeyVisibilityBtn && brainApiKeyInput) {
+    toggleApiKeyVisibilityBtn.addEventListener("click", () => {
+      const isPwd = brainApiKeyInput.type === "password";
+      brainApiKeyInput.type = isPwd ? "text" : "password";
+      toggleApiKeyVisibilityBtn.textContent = isPwd ? "Hide" : "Show";
+    });
+  }
+
+  function showFeedback(msg, type) {
+    const el = document.getElementById("testConnectionFeedback");
+    if (!el) return;
+    el.className = `feedback-banner ${type}`;
+    el.textContent = msg;
+    el.style.display = "block";
+    setTimeout(() => { el.style.display = "none"; }, 5000);
+  }
+
+  // Blocklist Editor
+  async function loadBlocklist() {
+    if (!window.pywebview || !window.pywebview.api) return;
+    try {
+      currentBlocklist = await window.pywebview.api.get_blocklist();
+      renderBlocklistChips();
+    } catch (e) {
+      console.error("Failed to load blocklist:", e);
+    }
+  }
+
+  function renderBlocklistChips() {
+    const container = document.getElementById("blocklistChips");
+    if (!container) return;
+    container.innerHTML = "";
+
+    const items = currentBlocklist[activeBlocklistCategory] || [];
+    if (items.length === 0) {
+      container.innerHTML = '<span style="color: var(--text-muted); font-size: 12px;">No items in this category.</span>';
+      return;
+    }
+
+    items.forEach(item => {
+      const chip = document.createElement("span");
+      chip.className = "blocklist-chip";
+      chip.innerHTML = `
+        <span>${item}</span>
+        <button class="chip-remove-btn" title="Remove">&times;</button>
+      `;
+      chip.querySelector(".chip-remove-btn").addEventListener("click", async () => {
+        if (window.pywebview && window.pywebview.api) {
+          const res = await window.pywebview.api.update_blocklist(activeBlocklistCategory, item, "remove");
+          if (res.ok) {
+            currentBlocklist = res.blocklist;
+            renderBlocklistChips();
+          }
+        }
+      });
+      container.appendChild(chip);
+    });
+  }
+
+  // Category switch
+  const blocklistCategoryControl = document.getElementById("blocklistCategoryControl");
+  if (blocklistCategoryControl) {
+    blocklistCategoryControl.querySelectorAll(".segment-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        blocklistCategoryControl.querySelectorAll(".segment-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        activeBlocklistCategory = btn.dataset.cat;
+        renderBlocklistChips();
+      });
+    });
+  }
+
+  // Add blocklist item
+  const addBlocklistItemBtn = document.getElementById("addBlocklistItemBtn");
+  const newBlocklistItemInput = document.getElementById("newBlocklistItemInput");
+  if (addBlocklistItemBtn && newBlocklistItemInput) {
+    addBlocklistItemBtn.addEventListener("click", async () => {
+      const val = newBlocklistItemInput.value.trim();
+      if (!val) return;
+      newBlocklistItemInput.value = "";
+      if (window.pywebview && window.pywebview.api) {
+        const res = await window.pywebview.api.update_blocklist(activeBlocklistCategory, val, "add");
+        if (res.ok) {
+          currentBlocklist = res.blocklist;
+          renderBlocklistChips();
+        }
+      }
+    });
+  }
+
+  // Tool Toggles
+  async function loadToolToggles() {
+    const list = document.getElementById("toolTogglesList");
+    if (!list || !window.pywebview || !window.pywebview.api) return;
+    try {
+      const tools = await window.pywebview.api.get_tools();
+      list.innerHTML = "";
+      tools.forEach(t => {
+        const item = document.createElement("div");
+        item.className = "tool-toggle-item";
+        item.innerHTML = `
+          <div>
+            <strong style="color: var(--text-primary); font-size: 13px;">${t.name}</strong>
+            <span class="badge ${t.level === 'L2' ? 'badge-l2' : (t.level === 'L1' ? 'badge-l1' : 'badge-l0')}" style="margin-left: 6px;">${t.level}</span>
+            <div style="font-size: 11px; color: var(--text-muted);">${t.description}</div>
+          </div>
+          <label class="toggle-switch">
+            <input type="checkbox" class="tool-toggle-input" data-tool="${t.name}" ${t.enabled ? 'checked' : ''}>
+            <span class="toggle-slider"></span>
+          </label>
+        `;
+        item.querySelector(".tool-toggle-input").addEventListener("change", async (e) => {
+          await window.pywebview.api.toggle_tool(t.name, e.target.checked);
+        });
+        list.appendChild(item);
+      });
+    } catch (e) {
+      console.error("Failed to load tool toggles:", e);
+    }
+  }
+
+  // Shorthand Aliases Table
+  async function loadAliases() {
+    const tbody = document.getElementById("aliasesTableBody");
+    if (!tbody || !window.pywebview || !window.pywebview.api) return;
+    try {
+      const aliases = await window.pywebview.api.get_aliases();
+      tbody.innerHTML = "";
+      Object.entries(aliases).forEach(([kw, val]) => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td><code>${kw}</code></td>
+          <td><strong>${val.tool}</strong></td>
+          <td><code>${JSON.stringify(val.args || {})}</code></td>
+          <td><button class="btn btn-danger btn-sm delete-alias-btn" data-kw="${kw}">Delete</button></td>
+        `;
+        tr.querySelector(".delete-alias-btn").addEventListener("click", async () => {
+          await window.pywebview.api.update_alias(kw, "", {}, "remove");
+          loadAliases();
+        });
+        tbody.appendChild(tr);
+      });
+    } catch (e) {
+      console.error("Failed to load aliases:", e);
+    }
+  }
+
+  const addAliasBtn = document.getElementById("addAliasBtn");
+  if (addAliasBtn) {
+    addAliasBtn.addEventListener("click", async () => {
+      const kw = document.getElementById("newAliasKeyword").value.trim();
+      const tool = document.getElementById("newAliasTool").value.trim();
+      const argsRaw = document.getElementById("newAliasArgs").value.trim();
+
+      if (!kw || !tool) return;
+      let args = {};
+      if (argsRaw) {
+        try { args = JSON.parse(argsRaw); } catch { args = {}; }
+      }
+
+      if (window.pywebview && window.pywebview.api) {
+        await window.pywebview.api.update_alias(kw, tool, args, "add");
+        document.getElementById("newAliasKeyword").value = "";
+        document.getElementById("newAliasTool").value = "";
+        document.getElementById("newAliasArgs").value = "";
+        loadAliases();
+      }
+    });
+  }
+
+  // Save Assistant Preferences
+  const saveAssistantPreferencesBtn = document.getElementById("saveAssistantPreferencesBtn");
+  if (saveAssistantPreferencesBtn) {
+    saveAssistantPreferencesBtn.addEventListener("click", async () => {
+      if (!window.pywebview || !window.pywebview.api) return;
+      const title = document.getElementById("settingsUserTitle").value;
+      const butler = document.getElementById("settingsButlerToggle").checked;
+      await window.pywebview.api.save_assistant_settings(title, butler);
+      const greeting = document.getElementById("greetingText");
+      if (greeting) greeting.textContent = `Good evening, ${title || 'sir'}.`;
+    });
+  }
 
   // Sync initial state from Python backend
   if (window.pywebview && window.pywebview.api) {

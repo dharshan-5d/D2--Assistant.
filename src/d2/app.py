@@ -13,10 +13,13 @@ if str(SRC_DIR) not in sys.path:
 
 import d2.tools  # Register tools
 from d2.audit import audit
+from d2.blocklist import blocklist
+from d2.brain.adapter import PROVIDER_PRESETS, brain_adapter
 from d2.config import ROOT_DIR, config
 from d2.gate import gate
 from d2.matcher import matcher
 from d2.registry import ToolLevel, registry
+from d2.secrets import DEFAULT_KEY_NAME, secrets
 
 
 class D2BridgeApi:
@@ -43,6 +46,113 @@ class D2BridgeApi:
             arguments={"online_mode": enabled},
         )
         return {"online": config.is_online()}
+
+    def get_brain_settings(self) -> dict[str, Any]:
+        has_key = secrets.has_secret(DEFAULT_KEY_NAME)
+        return {
+            "provider": brain_adapter.get_provider(),
+            "base_url": brain_adapter.get_base_url(),
+            "model": brain_adapter.get_model_name(),
+            "has_key": has_key,
+            "masked_key": "••••••••••••••••" if has_key else "",
+            "requests_count": brain_adapter.get_requests_count(),
+            "presets": PROVIDER_PRESETS,
+        }
+
+    def save_brain_settings(
+        self,
+        provider: str,
+        base_url: str,
+        model: str,
+        api_key: str | None = None,
+    ) -> dict[str, Any]:
+        config.set("brain_provider", provider.strip().lower())
+        config.set("brain_base_url", base_url.strip())
+        config.set("brain_model", model.strip())
+
+        if api_key and api_key.strip() and not api_key.startswith("••"):
+            secrets.store_secret(DEFAULT_KEY_NAME, api_key.strip())
+
+        audit.log(
+            tool="settings:save_brain",
+            status="success",
+            heard_text="Updated cloud brain provider settings",
+            arguments={"provider": provider, "model": model, "base_url": base_url},
+        )
+        return self.get_brain_settings()
+
+    def remove_api_key(self) -> dict[str, Any]:
+        secrets.delete_secret(DEFAULT_KEY_NAME)
+        audit.log(
+            tool="settings:remove_api_key",
+            status="success",
+            heard_text="Removed cloud API key from Windows Credential Manager",
+        )
+        return {"status": "success", "has_key": False}
+
+    def test_brain_connection(self) -> dict[str, Any]:
+        res = brain_adapter.test_connection()
+        audit.log(
+            tool="settings:test_connection",
+            status="success" if res.get("ok") else "failed",
+            result=res,
+        )
+        return res
+
+    def get_blocklist(self) -> dict[str, list[str]]:
+        return blocklist.get_all()
+
+    def update_blocklist(self, category: str, item: str, action: str) -> dict[str, Any]:
+        if action == "add":
+            ok = blocklist.add_item(category, item)
+        elif action == "remove":
+            ok = blocklist.remove_item(category, item)
+        else:
+            ok = False
+
+        audit.log(
+            tool="settings:update_blocklist",
+            status="success" if ok else "failed",
+            arguments={"category": category, "item": item, "action": action},
+        )
+        return {"ok": ok, "blocklist": blocklist.get_all()}
+
+    def toggle_tool(self, tool_name: str, enabled: bool) -> dict[str, Any]:
+        ok = registry.set_tool_enabled(tool_name, enabled)
+        audit.log(
+            tool="settings:toggle_tool",
+            status="success" if ok else "failed",
+            arguments={"tool": tool_name, "enabled": enabled},
+        )
+        return {"ok": ok, "tool": tool_name, "enabled": enabled}
+
+    def get_aliases(self) -> dict[str, dict[str, Any]]:
+        return matcher.get_aliases()
+
+    def update_alias(
+        self, keyword: str, tool: str, args: dict[str, Any], action: str
+    ) -> dict[str, Any]:
+        if action == "add":
+            ok = matcher.add_alias(keyword, tool, args)
+        elif action == "remove":
+            ok = matcher.remove_alias(keyword)
+        else:
+            ok = False
+
+        audit.log(
+            tool="settings:update_alias",
+            status="success" if ok else "failed",
+            arguments={"keyword": keyword, "tool": tool, "action": action},
+        )
+        return {"ok": ok, "aliases": matcher.get_aliases()}
+
+    def save_assistant_settings(self, user_title: str, butler_replies: bool) -> dict[str, Any]:
+        config.set("user_title", user_title.strip())
+        config.set("butler_replies", bool(butler_replies))
+        return {
+            "user_title": config.get("user_title"),
+            "butler_replies": config.get("butler_replies"),
+        }
 
     def submit_command(self, text: str) -> dict[str, Any]:
         self.is_stopped = False

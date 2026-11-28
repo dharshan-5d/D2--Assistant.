@@ -54,6 +54,32 @@ class BrainMatcher:
         except Exception as e:
             print(f"[Warning] Failed to load aliases: {e}")
 
+    def get_aliases(self) -> dict[str, dict[str, Any]]:
+        return dict(self.aliases)
+
+    def add_alias(self, keyword: str, tool: str, args: dict[str, Any]) -> bool:
+        clean = keyword.strip().lower()
+        if not clean or not tool:
+            return False
+        self.aliases[clean] = {"tool": tool, "args": args}
+        self._save_aliases()
+        return True
+
+    def remove_alias(self, keyword: str) -> bool:
+        clean = keyword.strip().lower()
+        if clean in self.aliases:
+            del self.aliases[clean]
+            self._save_aliases()
+            return True
+        return False
+
+    def _save_aliases(self) -> None:
+        try:
+            with open(self.aliases_path, "w", encoding="utf-8") as f:
+                json.dump(self.aliases, f, indent=2)
+        except Exception as e:
+            print(f"[Warning] Failed to save aliases: {e}")
+
     def match(self, text: str) -> MatchResult:
         clean = text.strip()
         if not clean:
@@ -136,6 +162,21 @@ class BrainMatcher:
                     did_you_mean=matches,
                     message=f"Did you mean: {', '.join(matches)}?",
                 )
+
+        # --- Layer 3: Cloud API (Only when Online and Key configured) ---
+        if config.is_online():
+            from d2.brain.adapter import brain_adapter
+            from d2.secrets import DEFAULT_KEY_NAME, secrets
+            if secrets.has_secret(DEFAULT_KEY_NAME):
+                ok, tool_name, args, status_msg = brain_adapter.predict_tool(clean)
+                if ok and tool_name:
+                    return MatchResult(
+                        layer=3,
+                        tool_name=tool_name,
+                        args=args,
+                        confidence=0.95,
+                        message=f"Matched via Cloud Brain: {tool_name}",
+                    )
 
         # --- Unmatched phrase handling ---
         if not config.is_online():

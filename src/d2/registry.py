@@ -47,6 +47,13 @@ class ToolRegistry:
     def list_all(self) -> list[ToolDefinition]:
         return list(self._tools.values())
 
+    def set_tool_enabled(self, name: str, enabled: bool) -> bool:
+        t = self.get(name)
+        if not t:
+            return False
+        t.enabled = enabled
+        return True
+
     def validate_arguments(
         self, tool: ToolDefinition, args: dict[str, Any]
     ) -> tuple[bool, str, dict[str, Any]]:

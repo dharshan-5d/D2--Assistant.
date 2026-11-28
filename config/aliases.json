@@ -1,15 +1,78 @@
 {
-  "mute": {"tool": "volume", "args": {"action": "mute"}},
-  "unmute": {"tool": "volume", "args": {"action": "unmute"}},
-  "time": {"tool": "date_and_time", "args": {"type": "time"}},
-  "date": {"tool": "date_and_time", "args": {"type": "date"}},
-  "dt": {"tool": "date_and_time", "args": {"type": "all"}},
-  "bat": {"tool": "battery", "args": {}},
-  "vol up": {"tool": "volume", "args": {"action": "up", "step": 10}},
-  "vol down": {"tool": "volume", "args": {"action": "down", "step": 10}},
-  "chrome": {"tool": "open_app", "args": {"app_name": "chrome"}},
-  "calc": {"tool": "open_app", "args": {"app_name": "calculator"}},
-  "notepad": {"tool": "open_app", "args": {"app_name": "notepad"}},
-  "ss": {"tool": "screenshot", "args": {}},
-  "find": {"tool": "web_search", "args": {"query": "$1"}}
+  "mute": {
+    "tool": "volume",
+    "args": {
+      "action": "mute"
+    }
+  },
+  "unmute": {
+    "tool": "volume",
+    "args": {
+      "action": "unmute"
+    }
+  },
+  "time": {
+    "tool": "date_and_time",
+    "args": {
+      "type": "time"
+    }
+  },
+  "date": {
+    "tool": "date_and_time",
+    "args": {
+      "type": "date"
+    }
+  },
+  "dt": {
+    "tool": "date_and_time",
+    "args": {
+      "type": "all"
+    }
+  },
+  "bat": {
+    "tool": "battery",
+    "args": {}
+  },
+  "vol up": {
+    "tool": "volume",
+    "args": {
+      "action": "up",
+      "step": 10
+    }
+  },
+  "vol down": {
+    "tool": "volume",
+    "args": {
+      "action": "down",
+      "step": 10
+    }
+  },
+  "chrome": {
+    "tool": "open_app",
+    "args": {
+      "app_name": "chrome"
+    }
+  },
+  "calc": {
+    "tool": "open_app",
+    "args": {
+      "app_name": "calculator"
+    }
+  },
+  "notepad": {
+    "tool": "open_app",
+    "args": {
+      "app_name": "notepad"
+    }
+  },
+  "ss": {
+    "tool": "screenshot",
+    "args": {}
+  },
+  "find": {
+    "tool": "web_search",
+    "args": {
+      "query": "$1"
+    }
+  }
 }

@@ -79,6 +79,64 @@ class BlocklistManager:
                 return True, f"Folder path matching '{blocked_folder}' is blocked by security policy."
         return False, ""
 
+    def get_all(self) -> dict[str, list[str]]:
+        return {
+            "processes": sorted(list(self.processes)),
+            "window_title_keywords": sorted(self.window_title_keywords),
+            "domains": sorted(list(self.domains)),
+            "folders": sorted(self.folders),
+        }
+
+    def add_item(self, category: str, item: str) -> bool:
+        clean = item.strip().lower()
+        if not clean:
+            return False
+
+        if category == "processes":
+            self.processes.add(clean)
+        elif category == "window_title_keywords":
+            if clean not in self.window_title_keywords:
+                self.window_title_keywords.append(clean)
+        elif category == "domains":
+            self.domains.add(clean)
+        elif category == "folders":
+            if clean not in self.folders:
+                self.folders.append(clean)
+        else:
+            return False
+
+        self._save()
+        return True
+
+    def remove_item(self, category: str, item: str) -> bool:
+        clean = item.strip().lower()
+        removed = False
+
+        if category == "processes" and clean in self.processes:
+            self.processes.remove(clean)
+            removed = True
+        elif category == "window_title_keywords" and clean in self.window_title_keywords:
+            self.window_title_keywords.remove(clean)
+            removed = True
+        elif category == "domains" and clean in self.domains:
+            self.domains.remove(clean)
+            removed = True
+        elif category == "folders" and clean in self.folders:
+            self.folders.remove(clean)
+            removed = True
+
+        if removed:
+            self._save()
+        return removed
+
+    def _save(self) -> None:
+        try:
+            data = self.get_all()
+            with open(self.blocklist_path, "w", encoding="utf-8") as f:
+                json.dump(data, f, indent=2)
+        except Exception as e:
+            print(f"[Warning] Failed to save blocklist: {e}")
+
     def check_arguments(self, args: dict[str, Any]) -> tuple[bool, str]:
         """Scans arbitrary tool arguments for any blocked process, path, url, or keyword."""
         for key, value in args.items():
