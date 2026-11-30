@@ -340,6 +340,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   async function loadSettings() {
     loadBrainSettings();
+    loadVoiceSettings();
     loadBlocklist();
     loadToolToggles();
     loadAliases();
@@ -625,6 +626,165 @@ document.addEventListener("DOMContentLoaded", () => {
       await window.pywebview.api.save_assistant_settings(title, butler);
       const greeting = document.getElementById("greetingText");
       if (greeting) greeting.textContent = `Good evening, ${title || 'sir'}.`;
+    });
+  }
+
+  // --------------------------------------------------------------------------
+  // Voice Output & Synthesis Management (Phase 5)
+  // --------------------------------------------------------------------------
+  async function loadVoiceSettings() {
+    if (!window.pywebview || !window.pywebview.api) return;
+    try {
+      const v = await window.pywebview.api.get_voice_settings();
+      const sel = document.getElementById("voiceSelect");
+      if (sel) {
+        sel.innerHTML = "";
+        (v.installed_voices || []).forEach(iv => {
+          const opt = document.createElement("option");
+          opt.value = iv.name;
+          opt.textContent = `${iv.name} (${iv.culture})`;
+          if (iv.name === v.selected_voice) opt.selected = true;
+          sel.appendChild(opt);
+        });
+        (v.custom_voices || []).forEach(cv => {
+          const opt = document.createElement("option");
+          opt.value = cv.name;
+          opt.textContent = `[Piper Custom] ${cv.name}`;
+          if (cv.name === v.selected_voice) opt.selected = true;
+          sel.appendChild(opt);
+        });
+      }
+
+      const speedR = document.getElementById("voiceSpeedRange");
+      if (speedR) {
+        speedR.value = v.speed || 1.0;
+        const spdLbl = document.getElementById("voiceSpeedLabel");
+        if (spdLbl) spdLbl.textContent = `${v.speed}x`;
+      }
+      const pitchR = document.getElementById("voicePitchRange");
+      if (pitchR) {
+        pitchR.value = v.pitch || 1.0;
+        const ptcLbl = document.getElementById("voicePitchLabel");
+        if (ptcLbl) ptcLbl.textContent = `${v.pitch}`;
+      }
+      const volR = document.getElementById("voiceVolumeRange");
+      if (volR) {
+        volR.value = v.volume || 90;
+        const volLbl = document.getElementById("voiceVolumeLabel");
+        if (volLbl) volLbl.textContent = `${v.volume}%`;
+      }
+
+      renderCustomVoicesList(v.custom_voices || []);
+    } catch (e) {
+      console.error("Failed to load voice settings:", e);
+    }
+  }
+
+  // Slider change events
+  const speedRange = document.getElementById("voiceSpeedRange");
+  if (speedRange) speedRange.addEventListener("input", (e) => {
+    const spdLbl = document.getElementById("voiceSpeedLabel");
+    if (spdLbl) spdLbl.textContent = `${e.target.value}x`;
+  });
+  const pitchRange = document.getElementById("voicePitchRange");
+  if (pitchRange) pitchRange.addEventListener("input", (e) => {
+    const ptcLbl = document.getElementById("voicePitchLabel");
+    if (ptcLbl) ptcLbl.textContent = `${e.target.value}`;
+  });
+  const volRange = document.getElementById("voiceVolumeRange");
+  if (volRange) volRange.addEventListener("input", (e) => {
+    const volLbl = document.getElementById("voiceVolumeLabel");
+    if (volLbl) volLbl.textContent = `${e.target.value}%`;
+  });
+
+  // Save Voice Settings
+  const saveVoiceSettingsBtn = document.getElementById("saveVoiceSettingsBtn");
+  if (saveVoiceSettingsBtn) {
+    saveVoiceSettingsBtn.addEventListener("click", async () => {
+      if (!window.pywebview || !window.pywebview.api) return;
+      const vName = document.getElementById("voiceSelect").value;
+      const spd = parseFloat(document.getElementById("voiceSpeedRange").value);
+      const ptc = parseFloat(document.getElementById("voicePitchRange").value);
+      const vol = parseInt(document.getElementById("voiceVolumeRange").value, 10);
+      await window.pywebview.api.save_voice_settings(vName, spd, ptc, vol);
+      showFeedback("Voice preferences saved.", "success");
+    });
+  }
+
+  // Preview Voice
+  const previewVoiceBtn = document.getElementById("previewVoiceBtn");
+  if (previewVoiceBtn) {
+    previewVoiceBtn.addEventListener("click", async () => {
+      if (!window.pywebview || !window.pywebview.api) return;
+      setMicState("speaking");
+      await window.pywebview.api.test_voice("Good evening, sir. D2 is at your service.");
+      setTimeout(() => setMicState("idle"), 2500);
+    });
+  }
+
+  function setMicState(state) {
+    const mic = document.getElementById("micBtn");
+    const chip = document.getElementById("chipMic");
+    if (!mic) return;
+
+    mic.classList.remove("listening", "thinking", "speaking");
+    if (chip) chip.classList.remove("active");
+
+    if (state === "listening") {
+      mic.classList.add("listening");
+      if (chip) {
+        chip.classList.add("active");
+        chip.querySelector(".chip-text").textContent = "Mic: Listening...";
+      }
+    } else if (state === "thinking") {
+      mic.classList.add("thinking");
+      if (chip) chip.querySelector(".chip-text").textContent = "Brain: Thinking...";
+    } else if (state === "speaking") {
+      mic.classList.add("speaking");
+      if (chip) chip.querySelector(".chip-text").textContent = "Voice: Speaking...";
+    } else {
+      if (chip) chip.querySelector(".chip-text").textContent = "Mic: Idle";
+    }
+  }
+
+  function renderCustomVoicesList(voices) {
+    const container = document.getElementById("customVoicesList");
+    if (!container) return;
+    if (voices.length === 0) {
+      container.innerHTML = '<span style="color: var(--text-muted); font-size: 11px;">No custom Piper models imported.</span>';
+      return;
+    }
+    container.innerHTML = "";
+    voices.forEach(v => {
+      const item = document.createElement("div");
+      item.className = "tool-toggle-item";
+      item.innerHTML = `
+        <span style="font-size: 12px; color: var(--text-primary);">${v.name}</span>
+        <button class="btn btn-danger btn-sm delete-voice-btn">Delete</button>
+      `;
+      item.querySelector(".delete-voice-btn").addEventListener("click", async () => {
+        if (window.pywebview && window.pywebview.api) {
+          await window.pywebview.api.delete_voice_file(v.name);
+          loadVoiceSettings();
+        }
+      });
+      container.appendChild(item);
+    });
+  }
+
+  // Import Custom Voice
+  const importVoiceBtn = document.getElementById("importVoiceBtn");
+  if (importVoiceBtn) {
+    importVoiceBtn.addEventListener("click", async () => {
+      const onnx = document.getElementById("piperOnnxInput").value.trim();
+      const json = document.getElementById("piperJsonInput").value.trim();
+      if (!onnx) return;
+      if (window.pywebview && window.pywebview.api) {
+        await window.pywebview.api.import_voice_file(onnx, json || null);
+        document.getElementById("piperOnnxInput").value = "";
+        document.getElementById("piperJsonInput").value = "";
+        loadVoiceSettings();
+      }
     });
   }
 

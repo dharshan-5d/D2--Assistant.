@@ -20,6 +20,8 @@ from d2.gate import gate
 from d2.matcher import matcher
 from d2.registry import ToolLevel, registry
 from d2.secrets import DEFAULT_KEY_NAME, secrets
+from d2.voice.stt import stt_engine
+from d2.voice.tts import voice_engine
 
 
 class D2BridgeApi:
@@ -153,6 +155,55 @@ class D2BridgeApi:
             "user_title": config.get("user_title"),
             "butler_replies": config.get("butler_replies"),
         }
+
+    def get_voice_settings(self) -> dict[str, Any]:
+        return {
+            "selected_voice": voice_engine.get_selected_voice(),
+            "speed": voice_engine.get_voice_speed(),
+            "volume": voice_engine.get_voice_volume(),
+            "pitch": voice_engine.get_voice_pitch(),
+            "installed_voices": voice_engine.list_installed_windows_voices(),
+            "custom_voices": voice_engine.list_custom_piper_voices(),
+            "command_hints": stt_engine.get_command_hints(),
+        }
+
+    def save_voice_settings(
+        self,
+        voice_name: str,
+        speed: float,
+        pitch: float,
+        volume: int,
+    ) -> dict[str, Any]:
+        config.set("voice_name", voice_name.strip())
+        config.set("voice_speed", float(speed))
+        config.set("voice_pitch", float(pitch))
+        config.set("voice_volume", int(volume))
+        audit.log(
+            tool="settings:save_voice",
+            status="success",
+            heard_text="Updated voice synthesis preferences",
+            arguments={"voice": voice_name, "speed": speed, "volume": volume},
+        )
+        return self.get_voice_settings()
+
+    def test_voice(self, phrase: str | None = None) -> dict[str, Any]:
+        ok = voice_engine.preview_voice(phrase)
+        return {"ok": ok, "phrase": phrase or "Good evening, sir. D2 is at your service."}
+
+    def import_voice_file(self, onnx_path: str, json_path: str | None = None) -> dict[str, Any]:
+        ok = voice_engine.import_piper_voice(onnx_path, json_path)
+        return {"ok": ok, "custom_voices": voice_engine.list_custom_piper_voices()}
+
+    def delete_voice_file(self, voice_name: str) -> dict[str, Any]:
+        ok = voice_engine.delete_custom_voice(voice_name)
+        return {"ok": ok, "custom_voices": voice_engine.list_custom_piper_voices()}
+
+    def speak_phrase(self, text: str) -> dict[str, Any]:
+        ok = voice_engine.speak(text)
+        return {"ok": ok}
+
+    def get_command_hints(self) -> list[str]:
+        return stt_engine.get_command_hints()
 
     def submit_command(self, text: str) -> dict[str, Any]:
         self.is_stopped = False

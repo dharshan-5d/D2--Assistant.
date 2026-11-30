@@ -1,7 +1,7 @@
 # D2 - End of Session Handoff (Tonight's Build)
 
 Session Date: November 28, 2026  
-Status: **P1, P2, P3 Starter Tools, and P4 Settings & Brain Adapter Successfully Completed & Verified**  
+Status: **P1–P5 successfully completed and verified; P6 is next**  
 Hardware Profile: Windows laptop, Ryzen 5 5600H, 8 GB RAM  
 Runtime: Python 3.12.10 (`.venv`)  
 Edge WebView2: Runtime 158.0.4370.33  
@@ -46,27 +46,35 @@ Implemented and verified the 5 starter tools in [handlers.py](file:///c:/Users/d
    - **Shorthand Dictionary Table**: Live viewer for `aliases.json` with add new keyword-tool mapping and delete buttons.
    - **Assistant Preferences**: "Address me as" input and "Butler style replies" toggle.
 
+### Phase 5 - Voice pipeline
+- Added optional offline Vosk transcription and command-word hints in [stt.py](src/d2/voice/stt.py).
+- Added Windows SAPI voice output plus Piper `.onnx`/`.json` import, listing, deletion, preview, and persisted settings in [tts.py](src/d2/voice/tts.py).
+- Added Voice settings controls and mic state styling to the UI and bridge.
+- Fixed importing a voice file already located in the destination directory on Windows.
+- Real test output: `39 passed in 8.16s`.
+- Resource measurement: project `34.84 MB`, virtual environment `33.68 MB`; no app process was running during measurement.
+
 ---
 
 ## 2. What is Half Done / Deferred
 
-- **P5 Voice Pipeline (Milestone C)**: Push-to-talk mic button is currently in UI simulation mode; small offline speech model (faster-whisper / Vosk) and TTS (Windows voices + Piper ONNX) are scheduled for Phase 5.
+- **P5 Voice Pipeline (Milestone C)**: File transcription is available when a local Vosk model is installed; live microphone capture and push-to-talk audio streaming remain deferred.
 - **P6 Dangerous System Level 2 Tools**: Sleep, restart, shut down, sign out, and lockdown passphrase (Argon2id).
 
 ---
 
 ## 3. The Exact Next Step
 
-**Phase 5 (Milestone C - Voice In and Out)**:
-1. Integrate small offline STT engine (Vosk or faster-whisper) with push-to-talk and command words as hints.
-2. Integrate Windows SAPI / Piper voice TTS with customizable pitch, speed, and voice preview.
-3. Wire the mic button audio waveform canvas to the live microphone audio stream.
+**Phase 6 (Level 2 tools and lockdown)**:
+1. Add the passphrase and lockdown policy with Argon2id verification.
+2. Add the five dangerous power/session tools behind the existing on-screen confirmation gate.
+3. Add focused tests for denial, emergency stop, and non-admin behavior.
 
 ---
 
 ## 4. How to Run and Test
 
-### Run All 35 Automated Tests
+### Run All Automated Tests
 ```powershell
 .\.venv\Scripts\python.exe -m pytest tests/ -v
 ```
@@ -98,4 +106,5 @@ Implemented and verified the 5 starter tools in [handlers.py](file:///c:/Users/d
 
 ## 6. Known Bugs & Limitations
 
-- None in current codebase. All 35 tests pass cleanly with 100% real output.
+- Live microphone capture is not yet wired; the current mic control remains a UI state control.
+- Piper models are imported and managed but are not synthesized by Piper yet; Windows SAPI is the active output engine.
