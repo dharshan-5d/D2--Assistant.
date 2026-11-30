@@ -1,7 +1,7 @@
 # D2 - End of Session Handoff (Tonight's Build)
 
 Session Date: November 28, 2026  
-Status: **P1–P8 increment successfully completed and verified; P8 continues**
+Status: **P1–P9 validation increment successfully completed and verified; packaging remains**
 Hardware Profile: Windows laptop, Ryzen 5 5600H, 8 GB RAM  
 Runtime: Python 3.12.10 (`.venv`)  
 Edge WebView2: Runtime 158.0.4370.33  
@@ -78,21 +78,27 @@ Implemented and verified the 5 starter tools in [handlers.py](file:///c:/Users/d
 - Real test output: `46 passed in 7.80s`; JavaScript syntax check passed with `node --check`.
 - Tray integration is deferred because no reliable tray abstraction exists in the current pywebview host.
 
+### Phase 9 - Offline validation and documentation increment
+- Added a regression test proving an offline web command never calls the browser opener.
+- Added [README.md](README.md) with Windows setup, test, safety, and limitation notes.
+- Real test output: `47 passed in 7.60s`; JavaScript syntax check passed with `node --check`.
+- No packager was installed and no `.exe` was generated; this avoids adding a large dependency without validating the target machine.
+
 ---
 
 ## 2. What is Half Done / Deferred
 
 - **P5 Voice Pipeline (Milestone C)**: File transcription is available when a local Vosk model is installed; live microphone capture and push-to-talk audio streaming remain deferred.
-- **P8 Polish**: tray menu and screenshot-driven 5D matching remain.
+- **P8/P9 remaining**: tray menu, screenshot-driven 5D matching, packaging, and final Wi-Fi-off/manual Windows validation remain.
 
 ---
 
 ## 3. The Exact Next Step
 
-**Phase 8 (polish and desktop integration)**:
+**Next exact step**:
 1. Add a Windows tray host with open, mute, and stop actions.
 2. Validate the UI against supplied 5D screenshots when available.
-3. Then begin P9 offline testing, RAM tuning, packaging, and README work.
+3. Perform manual Wi-Fi-off validation and decide whether to package with PyInstaller.
 
 ---
 
