@@ -1206,6 +1206,13 @@ input:checked + .toggle-slider:before {
   100% { transform: scaleY(1.4); }
 }
 
+.palette-trigger { font-size: 11px; letter-spacing: .04em; }
+.setup-card, .palette-card { max-width: 560px; }
+.setup-card .field-label { display: block; margin: 14px 0 6px; }
+.palette-results { display: grid; gap: 6px; margin-top: 12px; max-height: 280px; overflow: auto; }
+.palette-item { display: flex; justify-content: space-between; align-items: center; border: 1px solid var(--border-subtle); background: var(--surface-2); color: var(--text-primary); border-radius: 8px; padding: 10px 12px; cursor: pointer; text-align: left; }
+.palette-item:hover, .palette-item:focus { border-color: var(--accent); outline: none; }
+
 /* Reduced Motion Support */
 @media (prefers-reduced-motion: reduce) {
   *, ::before, ::after {

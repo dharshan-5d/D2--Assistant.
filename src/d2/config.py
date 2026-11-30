@@ -52,6 +52,7 @@ class ConfigManager:
                 "lockdown_enabled": "false",
                 "lockdown_unlocked": "true",
                 "passphrase_hash": "",
+                "first_run_complete": "false",
             }
             for k, v in defaults.items():
                 conn.execute(

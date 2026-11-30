@@ -56,6 +56,7 @@
           </div>
         </div>
         <div class="topbar-right">
+          <button class="btn btn-secondary btn-sm palette-trigger" id="paletteTrigger" title="Command palette (Ctrl+K)">Ctrl+K</button>
           <div class="online-switch-container">
             <span class="switch-label">Online</span>
             <label class="toggle-switch">
@@ -441,6 +442,27 @@
           <button class="btn btn-danger" id="denyBtn">Deny</button>
           <button class="btn btn-primary" id="approveBtn">Approve</button>
         </div>
+      </div>
+    </div>
+
+    <div class="modal-overlay" id="setupModal">
+      <div class="confirm-card setup-card">
+        <div class="confirm-header"><div class="brand-orb"></div><div><h3 class="confirm-title">Welcome to D2</h3><p class="confirm-subtitle">A private Windows assistant, offline by default.</p></div></div>
+        <div class="confirm-body">
+          <label class="field-label" for="setupTitle">Address me as</label>
+          <input class="input-field" id="setupTitle" value="sir">
+          <label class="field-label" for="setupPassphrase">Passphrase (12+ characters)</label>
+          <input class="input-field" id="setupPassphrase" type="password" placeholder="Optional for now">
+          <label class="setting-row"><span class="setting-title">Allow online brain and web tools</span><input type="checkbox" id="setupOnline"></label>
+        </div>
+        <div class="confirm-actions"><button class="btn btn-primary" id="finishSetupBtn">Finish setup</button></div>
+      </div>
+    </div>
+
+    <div class="modal-overlay" id="paletteModal">
+      <div class="confirm-card palette-card"><div class="flex-between"><h3 class="confirm-title">Command palette</h3><kbd class="kbd-badge">Esc</kbd></div>
+        <input class="input-field" id="paletteInput" placeholder="Search views and actions..." autocomplete="off">
+        <div id="paletteResults" class="palette-results"></div>
       </div>
     </div>
   </div>

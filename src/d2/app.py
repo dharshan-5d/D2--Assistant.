@@ -40,6 +40,21 @@ class D2BridgeApi:
             "version": "0.1.0",
         }
 
+    def get_setup_state(self) -> dict[str, Any]:
+        return {"complete": bool(config.get("first_run_complete", False)),
+                "online": config.is_online(),
+                "has_passphrase": bool(config.get("passphrase_hash", ""))}
+
+    def complete_setup(self, user_title: str, online: bool, passphrase: str = "") -> dict[str, Any]:
+        if passphrase:
+            ok, message = lockdown.set_passphrase(passphrase)
+            if not ok:
+                return {"ok": False, "message": message}
+        config.set("user_title", user_title.strip() or "sir")
+        config.set_online(bool(online))
+        config.set("first_run_complete", True)
+        return {"ok": True, "state": self.get_setup_state()}
+
     def toggle_online(self, enabled: bool) -> dict[str, Any]:
         config.set_online(bool(enabled))
         audit.log(

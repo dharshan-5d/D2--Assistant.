@@ -23,6 +23,47 @@ document.addEventListener("DOMContentLoaded", () => {
     btn.addEventListener("click", () => switchView(btn.dataset.view));
   });
 
+  // Keyboard command palette (Ctrl+K)
+  const paletteModal = document.getElementById("paletteModal");
+  const paletteInput = document.getElementById("paletteInput");
+  const paletteResults = document.getElementById("paletteResults");
+  const paletteItems = [
+    ["Home", "home"], ["Tools", "tools"], ["Routines", "routines"], ["Audit Log", "logs"], ["Settings", "settings"]
+  ];
+  function renderPalette(query = "") {
+    const q = query.toLowerCase();
+    const items = paletteItems.filter(item => item[0].toLowerCase().includes(q));
+    paletteResults.innerHTML = items.map((item, i) => `<button class="palette-item" data-view="${item[1]}">${item[0]} <kbd>Enter</kbd></button>`).join("");
+    paletteResults.querySelectorAll(".palette-item").forEach(btn => btn.addEventListener("click", () => { switchView(btn.dataset.view); paletteModal.classList.remove("active"); }));
+  }
+  function openPalette() { paletteModal.classList.add("active"); paletteInput.value = ""; renderPalette(); paletteInput.focus(); }
+  document.getElementById("paletteTrigger")?.addEventListener("click", openPalette);
+  paletteInput?.addEventListener("input", e => renderPalette(e.target.value));
+  paletteInput?.addEventListener("keydown", e => { if (e.key === "Enter") paletteResults.querySelector(".palette-item")?.click(); });
+  document.addEventListener("keydown", e => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") { e.preventDefault(); openPalette(); }
+    if (e.key === "Escape" && paletteModal?.classList.contains("active")) paletteModal.classList.remove("active");
+  });
+
+  async function initializeSetup() {
+    if (!window.pywebview?.api) return;
+    const state = await window.pywebview.api.get_setup_state();
+    if (state.complete) return;
+    const modal = document.getElementById("setupModal");
+    modal.classList.add("active");
+    document.getElementById("finishSetupBtn").addEventListener("click", async () => {
+      const result = await window.pywebview.api.complete_setup(
+        document.getElementById("setupTitle").value,
+        document.getElementById("setupOnline").checked,
+        document.getElementById("setupPassphrase").value
+      );
+      if (!result.ok) { alert(result.message); return; }
+      modal.classList.remove("active");
+      updateOnlineState(result.state.online);
+    });
+  }
+  window.addEventListener("pywebviewready", initializeSetup);
+
   // Online / Offline Switch
   const onlineToggle = document.getElementById("onlineToggle");
   const settingsOnlineToggle = document.getElementById("settingsOnlineToggle");

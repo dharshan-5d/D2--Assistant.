@@ -1,7 +1,7 @@
 # D2 - End of Session Handoff (Tonight's Build)
 
 Session Date: November 28, 2026  
-Status: **P1–P7 successfully completed and verified; P8 is next**
+Status: **P1–P8 increment successfully completed and verified; P8 continues**
 Hardware Profile: Windows laptop, Ryzen 5 5600H, 8 GB RAM  
 Runtime: Python 3.12.10 (`.venv`)  
 Edge WebView2: Runtime 158.0.4370.33  
@@ -72,21 +72,27 @@ Implemented and verified the 5 starter tools in [handlers.py](file:///c:/Users/d
 - Real test output after completion: `45 passed in 7.37s`; JavaScript syntax check passed with `node --check`.
 - Resource measurement: project `35.07 MB`, virtual environment `33.80 MB`; no application process was running.
 
+### Phase 8 - Setup and command palette increment
+- Added persisted first-run setup state with title, Online/Offline choice, and 12-character passphrase validation.
+- Added Ctrl+K command palette for keyboard navigation across the main views.
+- Real test output: `46 passed in 7.80s`; JavaScript syntax check passed with `node --check`.
+- Tray integration is deferred because no reliable tray abstraction exists in the current pywebview host.
+
 ---
 
 ## 2. What is Half Done / Deferred
 
 - **P5 Voice Pipeline (Milestone C)**: File transcription is available when a local Vosk model is installed; live microphone capture and push-to-talk audio streaming remain deferred.
-- **P8 Polish**: first-run wizard, tray menu, command palette, and screenshot-driven 5D matching remain.
+- **P8 Polish**: tray menu and screenshot-driven 5D matching remain.
 
 ---
 
 ## 3. The Exact Next Step
 
 **Phase 8 (polish and desktop integration)**:
-1. Add keyboard command palette and first-run setup flow.
-2. Add tray integration with open, mute, and stop actions.
-3. Validate the UI against supplied 5D screenshots when available.
+1. Add a Windows tray host with open, mute, and stop actions.
+2. Validate the UI against supplied 5D screenshots when available.
+3. Then begin P9 offline testing, RAM tuning, packaging, and README work.
 
 ---
 
