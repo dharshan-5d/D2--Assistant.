@@ -23,5 +23,10 @@ d2_runtime.db
 .coverage
 htmlcov/
 
+# PyInstaller output
+build/
+dist/
+D2.spec
+
 # Logs
 *.log

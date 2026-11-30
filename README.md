@@ -29,4 +29,14 @@ The test suite verifies the Permission Gate, blocklist, audit redaction, offline
 
 ## Current limitations
 
-Live microphone capture, Piper synthesis, Windows tray integration, and packaged `.exe` distribution are not included yet. The P9 packaging step is intentionally deferred until a packager is selected and verified on the target Windows machine.
+Live microphone capture and Piper synthesis are not included yet. The native tray controller and reproducible PyInstaller build script are present, but the packaged build still requires smoke-testing on the target Windows machine.
+
+## Build a Windows package
+
+PyInstaller is pinned in `requirements.txt`. After installing dependencies, run:
+
+```powershell
+.\scripts\build.ps1
+```
+
+The output is a one-directory build at `dist\D2\D2.exe`. Run it as a standard user; do not use Administrator mode.

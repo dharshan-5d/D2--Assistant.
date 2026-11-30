@@ -77,14 +77,15 @@ Implemented and verified the 5 starter tools in [handlers.py](file:///c:/Users/d
 - Added Ctrl+K command palette for keyboard navigation across the main views.
 - Real test output: `46 passed in 7.80s`; JavaScript syntax check passed with `node --check`.
 - Added a native Windows notification-area tray controller using `ctypes`, with Open, Mute, STOP, and Exit actions.
-- Real test output after tray addition: `48 passed in 7.73s`; JavaScript syntax check passed with `node --check`.
+- Real test output after tray addition: `48 passed in 7.83s`; JavaScript syntax check passed with `node --check`.
 - The tray message loop was not launched during automated tests because it is a persistent desktop thread.
 
 ### Phase 9 - Offline validation and documentation increment
 - Added a regression test proving an offline web command never calls the browser opener.
 - Added [README.md](README.md) with Windows setup, test, safety, and limitation notes.
 - Real test output: `47 passed in 7.60s`; JavaScript syntax check passed with `node --check`.
-- No packager was installed and no `.exe` was generated; this avoids adding a large dependency without validating the target machine.
+- Installed and pinned PyInstaller `6.22.3`; added [build.ps1](scripts/build.ps1) and produced `dist\D2\D2.exe` (`4.70 MB` executable, `24.97 MB` one-directory output).
+- Build completed successfully on Windows 11 with Python `3.12.10`; the packaged executable stayed alive for a 5-second launch smoke test and was then stopped by the test harness.
 
 ---
 
@@ -99,8 +100,8 @@ Implemented and verified the 5 starter tools in [handlers.py](file:///c:/Users/d
 
 **Next exact step**:
 1. Validate the UI against supplied 5D screenshots when available.
-2. Perform manual Wi-Fi-off validation.
-3. Build and smoke-test a PyInstaller package if the toolchain is available.
+2. Perform manual Wi-Fi-off and packaged-app smoke tests.
+3. Commit/push the final release state.
 
 ---
 
