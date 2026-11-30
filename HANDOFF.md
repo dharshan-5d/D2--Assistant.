@@ -86,6 +86,7 @@ Implemented and verified the 5 starter tools in [handlers.py](file:///c:/Users/d
 - Real test output: `47 passed in 7.60s`; JavaScript syntax check passed with `node --check`.
 - Installed and pinned PyInstaller `6.22.3`; added [build.ps1](scripts/build.ps1) and produced `dist\D2\D2.exe` (`4.70 MB` executable, `24.97 MB` one-directory output).
 - Build completed successfully on Windows 11 with Python `3.12.10`; the packaged executable stayed alive for a 5-second launch smoke test and was then stopped by the test harness.
+- Packaging fix: the first build searched for `index.html` under the wrong frozen path and showed pywebview `404 Not Found`. Runtime resource lookup now supports PyInstaller paths and the build places UI assets under `_internal\ui`; rebuilt smoke test showed a live `D2` window title.
 
 ---
 
@@ -142,3 +143,4 @@ Implemented and verified the 5 starter tools in [handlers.py](file:///c:/Users/d
 - Live microphone capture is not yet wired; the current mic control remains a UI state control.
 - Piper models are imported and managed but are not synthesized by Piper yet; Windows SAPI is the active output engine.
 - The P6 power handlers were not executed during tests because they intentionally change session state; tests stop at the confirmation gate.
+- The packaged app must still be manually exercised by the user for the full UI/tray/Wi-Fi-off checklist.

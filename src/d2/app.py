@@ -472,7 +472,15 @@ def create_app():
     from d2.tray import TrayController
 
     api = D2BridgeApi()
-    ui_path = Path(__file__).resolve().parent / "ui" / "index.html"
+    resource_root = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parent))
+    ui_candidates = (
+        resource_root / "ui" / "index.html",
+        resource_root / "d2" / "ui" / "index.html",
+        Path(__file__).resolve().parent / "ui" / "index.html",
+    )
+    ui_path = next((candidate for candidate in ui_candidates if candidate.exists()), None)
+    if ui_path is None:
+        raise FileNotFoundError("D2 UI asset not found in the application bundle")
 
     window = webview.create_window(
         title="D2",
