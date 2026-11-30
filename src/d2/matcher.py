@@ -47,6 +47,11 @@ class BrainMatcher:
             (re.compile(r"^(?:shut\s+down|shutdown)(?:\s+(?:the\s+)?pc)?$", re.IGNORECASE), "shut_down", {}),
             (re.compile(r"^(?:restart|reboot)(?:\s+(?:the\s+)?pc)?$", re.IGNORECASE), "restart", {}),
             (re.compile(r"^(?:sign\s+out|log\s+out)$", re.IGNORECASE), "sign_out", {}),
+            (re.compile(r"^(?:ram|memory)\s+(?:status|usage)$", re.IGNORECASE), "ram_status", {}),
+            (re.compile(r"^(?:cpu|processor)\s+(?:status|usage)$", re.IGNORECASE), "cpu_status", {}),
+            (re.compile(r"^(?:disk|storage)\s+(?:status|usage)$", re.IGNORECASE), "disk_status", {}),
+            (re.compile(r"^(?:network|wifi)\s+status$", re.IGNORECASE), "network_status", {}),
+            (re.compile(r"^(?:list|show)\s+running(?:\s+apps|\s+processes)?$", re.IGNORECASE), "list_running", {}),
         ]
 
     def reload_aliases(self) -> None:

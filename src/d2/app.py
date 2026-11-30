@@ -432,6 +432,25 @@ class D2BridgeApi:
             )
         return tool_list
 
+    def get_capability_report(self) -> list[dict[str, Any]]:
+        """Returns a truthful registry-level capability table without executing actions."""
+        admin = gate.is_running_as_admin()
+        report = []
+        for tool in registry.list_all():
+            if admin:
+                status = "needs Admin (D2 refuses to run elevated)"
+            elif tool.handler.__name__ == "dummy_handler":
+                status = "not possible (placeholder handler)"
+            else:
+                status = "works (registered; action not invoked)"
+            report.append({
+                "name": tool.name,
+                "level": tool.level.value,
+                "offline_ok": tool.offline_ok,
+                "status": status,
+            })
+        return report
+
 
 def create_app():
     import webview

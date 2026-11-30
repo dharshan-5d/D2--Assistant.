@@ -12,6 +12,9 @@ from d2.tools.handlers import (
     handle_shutdown,
     handle_restart,
     handle_sign_out,
+    handle_system_status,
+    handle_list_running,
+    handle_open_settings,
 )
 
 
@@ -46,6 +49,24 @@ def register_default_tools() -> None:
             category="System",
         )
     )
+    for name, kind, description in (
+        ("ram_status", "ram", "Reports memory usage"),
+        ("cpu_status", "cpu", "Reports processor information"),
+        ("disk_status", "disk", "Reports system disk usage"),
+        ("network_status", "network", "Reports local network status"),
+    ):
+        registry.register(ToolDefinition(
+            name=name, level=ToolLevel.L0, parameters=[],
+            handler=lambda kind=kind: handle_system_status(kind), offline_ok=True,
+            description=description, category="System"))
+    registry.register(ToolDefinition(
+        name="list_running", level=ToolLevel.L0, parameters=[], handler=handle_list_running,
+        offline_ok=True, description="Lists running Windows processes", category="Apps"))
+    registry.register(ToolDefinition(
+        name="open_settings", level=ToolLevel.L0,
+        parameters=[ToolParameter(name="page", type="str", required=False, default="home")],
+        handler=handle_open_settings, offline_ok=True,
+        description="Opens a Windows Settings page", category="Settings"))
     registry.register(
         ToolDefinition(
             name="open_app",

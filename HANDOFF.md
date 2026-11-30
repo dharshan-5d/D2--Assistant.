@@ -1,7 +1,7 @@
 # D2 - End of Session Handoff (Tonight's Build)
 
 Session Date: November 28, 2026  
-Status: **P1–P6 successfully completed and verified; P7 is next**  
+Status: **P1–P7 (status-tools increment) successfully completed and verified; P7 continues**
 Hardware Profile: Windows laptop, Ryzen 5 5600H, 8 GB RAM  
 Runtime: Python 3.12.10 (`.venv`)  
 Edge WebView2: Runtime 158.0.4370.33  
@@ -62,12 +62,19 @@ Implemented and verified the 5 starter tools in [handlers.py](file:///c:/Users/d
 - Real test output: `42 passed in 8.72s`.
 - Resource measurement: project `35.00 MB`, virtual environment `33.80 MB`; no app process was running during measurement.
 
+### Phase 7 - Status tools and capability report increment
+- Added local RAM, CPU, disk, and network status handlers plus running-process listing.
+- Added safe `ms-settings:` page opening with an allowlisted page name.
+- Added `D2BridgeApi.get_capability_report()` and tests that mark placeholder handlers as not possible.
+- Real test output: `45 passed in 7.75s`.
+- Resource measurement: run after P7 changes; no application process was running.
+
 ---
 
 ## 2. What is Half Done / Deferred
 
 - **P5 Voice Pipeline (Milestone C)**: File transcription is available when a local Vosk model is installed; live microphone capture and push-to-talk audio streaming remain deferred.
-- **P7 Remaining tools and capability report**: battery/RAM/CPU/disk/network status, Windows Settings pages, file safety, routines, and the real capability table remain.
+- **P7 Remaining tools and capability report**: battery and lock-screen handlers, file safety, routines, and UI display of the capability table remain.
 
 ---
 

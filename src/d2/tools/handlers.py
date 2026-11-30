@@ -3,6 +3,8 @@ from __future__ import annotations
 import ctypes
 import datetime
 import os
+import shutil
+import socket
 import subprocess
 import urllib.parse
 import webbrowser
@@ -49,6 +51,56 @@ def handle_date_and_time(type: str = "all") -> dict[str, Any]:
         "date": date_str,
         "message": msg,
     }
+
+
+def handle_system_status(kind: str) -> dict[str, Any]:
+    """Returns local status without contacting the network."""
+    if kind == "ram":
+        class MemoryStatus(ctypes.Structure):
+            _fields_ = [("length", ctypes.c_ulong), ("memory_load", ctypes.c_ulong),
+                        ("total_phys", ctypes.c_ulonglong), ("avail_phys", ctypes.c_ulonglong),
+                        ("total_page", ctypes.c_ulonglong), ("avail_page", ctypes.c_ulonglong),
+                        ("total_virtual", ctypes.c_ulonglong), ("avail_virtual", ctypes.c_ulonglong),
+                        ("avail_extended", ctypes.c_ulonglong)]
+        status = MemoryStatus()
+        status.length = ctypes.sizeof(MemoryStatus)
+        if ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(status)):
+            return {"status": "success", "memory_load_percent": status.memory_load,
+                    "total_bytes": status.total_phys, "available_bytes": status.avail_phys}
+        return {"status": "failed", "message": "Windows memory status unavailable."}
+    if kind == "disk":
+        usage = shutil.disk_usage(Path.home().anchor or "C:\\")
+        return {"status": "success", "path": Path.home().anchor or "C:\\",
+                "total_bytes": usage.total, "free_bytes": usage.free, "used_bytes": usage.used}
+    if kind == "cpu":
+        return {"status": "success", "logical_processors": os.cpu_count() or 1}
+    if kind == "network":
+        try:
+            socket.gethostbyname("localhost")
+            return {"status": "success", "hostname": socket.gethostname(), "local": True}
+        except OSError:
+            return {"status": "success", "hostname": socket.gethostname(), "local": False}
+    return {"status": "failed", "message": f"Unknown status kind: {kind}"}
+
+
+def handle_list_running() -> dict[str, Any]:
+    try:
+        result = subprocess.run(["tasklist", "/fo", "csv", "/nh"], capture_output=True, text=True, check=True, timeout=5)
+        return {"status": "success", "processes": result.stdout.splitlines()}
+    except Exception as e:
+        return {"status": "failed", "error": str(e)}
+
+
+def handle_open_settings(page: str = "home") -> dict[str, Any]:
+    pages = {"home", "display", "sound", "network", "bluetooth", "wifi", "apps", "privacy", "windowsupdate"}
+    if page not in pages:
+        return {"status": "failed", "message": f"Unsupported Settings page: {page}"}
+    uri = f"ms-settings:{page}"
+    try:
+        os.startfile(uri)
+        return {"status": "success", "uri": uri, "message": f"Opening Windows Settings: {page}."}
+    except Exception as e:
+        return {"status": "failed", "uri": uri, "error": str(e)}
 
 
 def handle_open_app(app_name: str) -> dict[str, Any]:
