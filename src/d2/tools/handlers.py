@@ -83,6 +83,28 @@ def handle_system_status(kind: str) -> dict[str, Any]:
     return {"status": "failed", "message": f"Unknown status kind: {kind}"}
 
 
+def handle_battery() -> dict[str, Any]:
+    class PowerStatus(ctypes.Structure):
+        _fields_ = [("ac_line_status", ctypes.c_ubyte), ("battery_flag", ctypes.c_ubyte),
+                    ("battery_percent", ctypes.c_ubyte), ("reserved", ctypes.c_ubyte),
+                    ("battery_life_seconds", ctypes.c_ulong), ("battery_full_seconds", ctypes.c_ulong)]
+
+    status = PowerStatus()
+    if ctypes.windll.kernel32.GetSystemPowerStatus(ctypes.byref(status)):
+        return {"status": "success", "on_ac_power": status.ac_line_status == 1,
+                "battery_percent": None if status.battery_percent == 255 else status.battery_percent,
+                "battery_flag": status.battery_flag}
+    return {"status": "failed", "message": "Windows power status unavailable."}
+
+
+def handle_lock_screen() -> dict[str, Any]:
+    try:
+        ok = bool(ctypes.windll.user32.LockWorkStation())
+        return {"status": "success" if ok else "failed", "message": "Workstation locked." if ok else "Windows refused the lock request."}
+    except Exception as e:
+        return {"status": "failed", "error": str(e)}
+
+
 def handle_list_running() -> dict[str, Any]:
     try:
         result = subprocess.run(["tasklist", "/fo", "csv", "/nh"], capture_output=True, text=True, check=True, timeout=5)

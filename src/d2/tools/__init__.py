@@ -15,6 +15,8 @@ from d2.tools.handlers import (
     handle_system_status,
     handle_list_running,
     handle_open_settings,
+    handle_battery,
+    handle_lock_screen,
 )
 
 
@@ -43,7 +45,7 @@ def register_default_tools() -> None:
             name="battery",
             level=ToolLevel.L0,
             parameters=[],
-            handler=dummy_handler,
+            handler=handle_battery,
             offline_ok=True,
             description="Inspects system battery and power status",
             category="System",
@@ -128,7 +130,7 @@ def register_default_tools() -> None:
             name="lock_screen",
             level=ToolLevel.L1,
             parameters=[],
-            handler=dummy_handler,
+            handler=handle_lock_screen,
             offline_ok=True,
             description="Locks the Windows workstation",
             category="System",

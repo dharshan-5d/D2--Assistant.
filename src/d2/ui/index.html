@@ -104,6 +104,19 @@
           <div class="tools-grid" id="toolsGrid">
             <!-- Dynamically populated -->
           </div>
+          <div class="settings-card capability-card">
+            <div class="flex-between">
+              <div>
+                <h3>Capability Report</h3>
+                <p class="setting-desc">Registry-level results; actions are not invoked by this report.</p>
+              </div>
+              <button class="btn btn-secondary btn-sm" id="refreshCapabilityBtn">Refresh</button>
+            </div>
+            <div class="logs-table-container">
+              <table class="logs-table"><thead><tr><th>Tool</th><th>Level</th><th>Offline</th><th>Status</th></tr></thead>
+              <tbody id="capabilityTableBody"></tbody></table>
+            </div>
+          </div>
         </div>
 
         <!-- View 3: Routines View -->

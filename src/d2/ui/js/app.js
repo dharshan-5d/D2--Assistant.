@@ -295,8 +295,18 @@ document.addEventListener("DOMContentLoaded", () => {
       } catch (err) {
         grid.innerHTML = `<p style="color: var(--danger)">Failed to load tools: ${err}</p>`;
       }
+      loadCapabilityReport();
     }
   }
+
+  async function loadCapabilityReport() {
+    const body = document.getElementById("capabilityTableBody");
+    if (!body || !window.pywebview || !window.pywebview.api) return;
+    const report = await window.pywebview.api.get_capability_report();
+    body.innerHTML = report.map(r => `<tr><td>${r.name}</td><td>${r.level}</td><td>${r.offline_ok ? "yes" : "no"}</td><td>${r.status}</td></tr>`).join("");
+  }
+  const refreshCapabilityBtn = document.getElementById("refreshCapabilityBtn");
+  if (refreshCapabilityBtn) refreshCapabilityBtn.addEventListener("click", loadCapabilityReport);
 
   // Load Logs View
   async function loadLogs() {

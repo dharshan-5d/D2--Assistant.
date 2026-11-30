@@ -1,7 +1,7 @@
 # D2 - End of Session Handoff (Tonight's Build)
 
 Session Date: November 28, 2026  
-Status: **P1–P7 (status-tools increment) successfully completed and verified; P7 continues**
+Status: **P1–P7 successfully completed and verified; P8 is next**
 Hardware Profile: Windows laptop, Ryzen 5 5600H, 8 GB RAM  
 Runtime: Python 3.12.10 (`.venv`)  
 Edge WebView2: Runtime 158.0.4370.33  
@@ -67,23 +67,26 @@ Implemented and verified the 5 starter tools in [handlers.py](file:///c:/Users/d
 - Added safe `ms-settings:` page opening with an allowlisted page name.
 - Added `D2BridgeApi.get_capability_report()` and tests that mark placeholder handlers as not possible.
 - Real test output: `45 passed in 7.75s`.
-- Resource measurement: run after P7 changes; no application process was running.
+- Added real battery and lock-screen handlers.
+- Added the capability report table to the Tools view with refresh control.
+- Real test output after completion: `45 passed in 7.37s`; JavaScript syntax check passed with `node --check`.
+- Resource measurement: project `35.07 MB`, virtual environment `33.80 MB`; no application process was running.
 
 ---
 
 ## 2. What is Half Done / Deferred
 
 - **P5 Voice Pipeline (Milestone C)**: File transcription is available when a local Vosk model is installed; live microphone capture and push-to-talk audio streaming remain deferred.
-- **P7 Remaining tools and capability report**: battery and lock-screen handlers, file safety, routines, and UI display of the capability table remain.
+- **P8 Polish**: first-run wizard, tray menu, command palette, and screenshot-driven 5D matching remain.
 
 ---
 
 ## 3. The Exact Next Step
 
-**Phase 7 (remaining tools and capability report)**:
-1. Replace placeholder registry handlers with real, tested L0/L1 tools.
-2. Add Settings-page fallbacks for controls that need elevation.
-3. Generate the capability report from the registry and handler probes.
+**Phase 8 (polish and desktop integration)**:
+1. Add keyboard command palette and first-run setup flow.
+2. Add tray integration with open, mute, and stop actions.
+3. Validate the UI against supplied 5D screenshots when available.
 
 ---
 

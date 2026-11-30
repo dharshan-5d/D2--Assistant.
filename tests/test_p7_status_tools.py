@@ -26,4 +26,5 @@ def test_capability_report_marks_placeholders_truthfully():
     report = D2BridgeApi().get_capability_report()
     by_name = {entry["name"]: entry for entry in report}
     assert by_name["cpu_status"]["status"].startswith("works")
-    assert by_name["battery"]["status"].startswith("not possible")
+    assert by_name["battery"]["status"].startswith("works")
+    assert by_name["lock_screen"]["status"].startswith("works")
