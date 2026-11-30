@@ -1,7 +1,7 @@
 # D2 - End of Session Handoff (Tonight's Build)
 
 Session Date: November 28, 2026  
-Status: **P1–P9 validation increment successfully completed and verified; packaging remains**
+Status: **P1–P9 validation increment successfully completed and verified; final packaging validation remains**
 Hardware Profile: Windows laptop, Ryzen 5 5600H, 8 GB RAM  
 Runtime: Python 3.12.10 (`.venv`)  
 Edge WebView2: Runtime 158.0.4370.33  
@@ -76,7 +76,9 @@ Implemented and verified the 5 starter tools in [handlers.py](file:///c:/Users/d
 - Added persisted first-run setup state with title, Online/Offline choice, and 12-character passphrase validation.
 - Added Ctrl+K command palette for keyboard navigation across the main views.
 - Real test output: `46 passed in 7.80s`; JavaScript syntax check passed with `node --check`.
-- Tray integration is deferred because no reliable tray abstraction exists in the current pywebview host.
+- Added a native Windows notification-area tray controller using `ctypes`, with Open, Mute, STOP, and Exit actions.
+- Real test output after tray addition: `48 passed in 7.73s`; JavaScript syntax check passed with `node --check`.
+- The tray message loop was not launched during automated tests because it is a persistent desktop thread.
 
 ### Phase 9 - Offline validation and documentation increment
 - Added a regression test proving an offline web command never calls the browser opener.
@@ -89,16 +91,16 @@ Implemented and verified the 5 starter tools in [handlers.py](file:///c:/Users/d
 ## 2. What is Half Done / Deferred
 
 - **P5 Voice Pipeline (Milestone C)**: File transcription is available when a local Vosk model is installed; live microphone capture and push-to-talk audio streaming remain deferred.
-- **P8/P9 remaining**: tray menu, screenshot-driven 5D matching, packaging, and final Wi-Fi-off/manual Windows validation remain.
+- **P8/P9 remaining**: screenshot-driven 5D matching, packaging, and final Wi-Fi-off/manual Windows validation remain.
 
 ---
 
 ## 3. The Exact Next Step
 
 **Next exact step**:
-1. Add a Windows tray host with open, mute, and stop actions.
-2. Validate the UI against supplied 5D screenshots when available.
-3. Perform manual Wi-Fi-off validation and decide whether to package with PyInstaller.
+1. Validate the UI against supplied 5D screenshots when available.
+2. Perform manual Wi-Fi-off validation.
+3. Build and smoke-test a PyInstaller package if the toolchain is available.
 
 ---
 

@@ -469,6 +469,7 @@ class D2BridgeApi:
 
 def create_app():
     import webview
+    from d2.tray import TrayController
 
     api = D2BridgeApi()
     ui_path = Path(__file__).resolve().parent / "ui" / "index.html"
@@ -482,6 +483,8 @@ def create_app():
         background_color="#080f18",
         js_api=api,
     )
+    tray = TrayController(window, api)
+    tray.start()
     return window, api
 
 
