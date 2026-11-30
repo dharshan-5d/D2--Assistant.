@@ -7,6 +7,7 @@ from typing import Any
 from d2.blocklist import blocklist
 from d2.config import config
 from d2.registry import ToolDefinition, ToolLevel, registry
+from d2.security import lockdown
 
 
 @dataclass
@@ -81,6 +82,13 @@ class PermissionGate:
             return GateResult(
                 allowed=False,
                 reason="needs internet",
+                tool=tool,
+            )
+
+        if lockdown.is_locked():
+            return GateResult(
+                allowed=False,
+                reason="D2 is locked. Enter the passphrase to continue.",
                 tool=tool,
             )
 

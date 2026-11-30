@@ -20,6 +20,7 @@ from d2.gate import gate
 from d2.matcher import matcher
 from d2.registry import ToolLevel, registry
 from d2.secrets import DEFAULT_KEY_NAME, secrets
+from d2.security import lockdown
 from d2.voice.stt import stt_engine
 from d2.voice.tts import voice_engine
 
@@ -166,6 +167,22 @@ class D2BridgeApi:
             "custom_voices": voice_engine.list_custom_piper_voices(),
             "command_hints": stt_engine.get_command_hints(),
         }
+
+    def save_passphrase(self, passphrase: str) -> dict[str, Any]:
+        ok, message = lockdown.set_passphrase(passphrase)
+        return {"ok": ok, "message": message}
+
+    def set_lockdown(self, enabled: bool) -> dict[str, Any]:
+        if enabled:
+            ok, message = lockdown.enable()
+        else:
+            lockdown.disable()
+            ok, message = True, "Lockdown disabled."
+        return {"ok": ok, "message": message, "locked": lockdown.is_locked()}
+
+    def unlock(self, passphrase: str) -> dict[str, Any]:
+        ok = lockdown.verify(passphrase)
+        return {"ok": ok, "message": "Unlocked." if ok else "Incorrect passphrase.", "locked": lockdown.is_locked()}
 
     def save_voice_settings(
         self,

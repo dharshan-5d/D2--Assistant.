@@ -1,7 +1,7 @@
 # D2 - End of Session Handoff (Tonight's Build)
 
 Session Date: November 28, 2026  
-Status: **P1–P5 successfully completed and verified; P6 is next**  
+Status: **P1–P6 successfully completed and verified; P7 is next**  
 Hardware Profile: Windows laptop, Ryzen 5 5600H, 8 GB RAM  
 Runtime: Python 3.12.10 (`.venv`)  
 Edge WebView2: Runtime 158.0.4370.33  
@@ -54,21 +54,29 @@ Implemented and verified the 5 starter tools in [handlers.py](file:///c:/Users/d
 - Real test output: `39 passed in 8.16s`.
 - Resource measurement: project `34.84 MB`, virtual environment `33.68 MB`; no app process was running during measurement.
 
+### Phase 6 - Level 2 power tools and lockdown
+- Added Argon2id passphrase hashing through pinned `argon2-cffi==25.1.0` in [security.py](src/d2/security.py); only the verifier is stored in SQLite.
+- Added lockdown bridge controls and a gate check that refuses all tool calls until the correct passphrase unlocks D2.
+- Added `sleep`, `shut_down`, `restart`, and `sign_out` as L2 tools using non-elevated Windows commands.
+- Added exact command matching and tests proving dangerous handlers are not reached without the on-screen confirmation.
+- Real test output: `42 passed in 8.72s`.
+- Resource measurement: project `35.00 MB`, virtual environment `33.80 MB`; no app process was running during measurement.
+
 ---
 
 ## 2. What is Half Done / Deferred
 
 - **P5 Voice Pipeline (Milestone C)**: File transcription is available when a local Vosk model is installed; live microphone capture and push-to-talk audio streaming remain deferred.
-- **P6 Dangerous System Level 2 Tools**: Sleep, restart, shut down, sign out, and lockdown passphrase (Argon2id).
+- **P7 Remaining tools and capability report**: battery/RAM/CPU/disk/network status, Windows Settings pages, file safety, routines, and the real capability table remain.
 
 ---
 
 ## 3. The Exact Next Step
 
-**Phase 6 (Level 2 tools and lockdown)**:
-1. Add the passphrase and lockdown policy with Argon2id verification.
-2. Add the five dangerous power/session tools behind the existing on-screen confirmation gate.
-3. Add focused tests for denial, emergency stop, and non-admin behavior.
+**Phase 7 (remaining tools and capability report)**:
+1. Replace placeholder registry handlers with real, tested L0/L1 tools.
+2. Add Settings-page fallbacks for controls that need elevation.
+3. Generate the capability report from the registry and handler probes.
 
 ---
 
@@ -108,3 +116,4 @@ Implemented and verified the 5 starter tools in [handlers.py](file:///c:/Users/d
 
 - Live microphone capture is not yet wired; the current mic control remains a UI state control.
 - Piper models are imported and managed but are not synthesized by Piper yet; Windows SAPI is the active output engine.
+- The P6 power handlers were not executed during tests because they intentionally change session state; tests stop at the confirmation gate.

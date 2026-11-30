@@ -43,6 +43,10 @@ class BrainMatcher:
             (re.compile(r"^set\s+volume(?:\s+to)?\s+(?P<level>\d+)$", re.IGNORECASE), "volume", {"action": "set"}),
             (re.compile(r"^format\s+(?P<path>[a-zA-Z]:.*)$", re.IGNORECASE), "format_disk", {}),
             (re.compile(r"^(?:take\s+a?\s*)?screenshot$", re.IGNORECASE), "screenshot", {}),
+            (re.compile(r"^(?:go\s+to\s+)?sleep$", re.IGNORECASE), "sleep", {}),
+            (re.compile(r"^(?:shut\s+down|shutdown)(?:\s+(?:the\s+)?pc)?$", re.IGNORECASE), "shut_down", {}),
+            (re.compile(r"^(?:restart|reboot)(?:\s+(?:the\s+)?pc)?$", re.IGNORECASE), "restart", {}),
+            (re.compile(r"^(?:sign\s+out|log\s+out)$", re.IGNORECASE), "sign_out", {}),
         ]
 
     def reload_aliases(self) -> None:

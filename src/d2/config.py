@@ -49,6 +49,9 @@ class ConfigManager:
                 "butler_replies": "true",
                 "emergency_stop_key": "Escape",
                 "max_task_steps": "15",
+                "lockdown_enabled": "false",
+                "lockdown_unlocked": "true",
+                "passphrase_hash": "",
             }
             for k, v in defaults.items():
                 conn.execute(

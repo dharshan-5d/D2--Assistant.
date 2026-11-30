@@ -8,6 +8,10 @@ from d2.tools.handlers import (
     handle_screenshot,
     handle_volume,
     handle_web_search,
+    handle_sleep,
+    handle_shutdown,
+    handle_restart,
+    handle_sign_out,
 )
 
 
@@ -150,6 +154,23 @@ def register_default_tools() -> None:
             category="System",
         )
     )
+    for name, handler, description in (
+        ("sleep", handle_sleep, "Puts Windows to sleep"),
+        ("shut_down", handle_shutdown, "Shuts down Windows"),
+        ("restart", handle_restart, "Restarts Windows"),
+        ("sign_out", handle_sign_out, "Signs out of Windows"),
+    ):
+        registry.register(
+            ToolDefinition(
+                name=name,
+                level=ToolLevel.L2,
+                parameters=[],
+                handler=handler,
+                offline_ok=True,
+                description=description,
+                category="System",
+            )
+        )
 
 
 # Automatically register defaults upon importing tools

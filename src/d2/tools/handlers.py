@@ -163,3 +163,31 @@ def handle_web_search(query: str) -> dict[str, Any]:
             "error": str(e),
             "message": f"Failed to open browser: {e}",
         }
+
+
+def _run_power_command(command: list[str], message: str) -> dict[str, Any]:
+    """Runs a built-in Windows session command without elevation or a shell."""
+    try:
+        subprocess.run(command, check=True, timeout=5, shell=False)
+        return {"status": "success", "command": command[0], "message": message}
+    except Exception as e:
+        return {"status": "failed", "command": command[0], "error": str(e), "message": str(e)}
+
+
+def handle_sleep() -> dict[str, Any]:
+    return _run_power_command(
+        ["rundll32.exe", "powrprof.dll,SetSuspendState", "0,1,0"],
+        "Putting the PC to sleep, sir.",
+    )
+
+
+def handle_shutdown() -> dict[str, Any]:
+    return _run_power_command(["shutdown.exe", "/s", "/t", "0"], "Shutting down the PC, sir.")
+
+
+def handle_restart() -> dict[str, Any]:
+    return _run_power_command(["shutdown.exe", "/r", "/t", "0"], "Restarting the PC, sir.")
+
+
+def handle_sign_out() -> dict[str, Any]:
+    return _run_power_command(["shutdown.exe", "/l"], "Signing out, sir.")
