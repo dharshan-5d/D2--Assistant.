@@ -8,16 +8,8 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
-    defaults:
-      run:
-        working-directory: five_d
     steps:
       - uses: actions/checkout@v4
-
-      - name: Unzip project
-        working-directory: .
-        run: unzip -o 5d_project.zip
 
       - uses: actions/setup-java@v4
         with:
@@ -27,26 +19,44 @@ jobs:
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
+          cache: true
 
-      - name: Create fresh Android files
+      - name: Unzip project
+        run: unzip -oq 5d_project.zip
+
+      - name: Create Android project
+        working-directory: five_d
+        run: flutter create . --org com.fived --project-name five_d --platforms android
+
+      - name: Add Firebase file and signing key
+        working-directory: five_d
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
         run: |
-          cp -r lib /tmp/lib_bak
-          cp pubspec.yaml /tmp/pubspec_bak.yaml
-          flutter create --platforms=android --org com.fived --project-name five_d .
-          rm -rf lib test
-          cp -r /tmp/lib_bak lib
-          cp /tmp/pubspec_bak.yaml pubspec.yaml
+          cp ../google-services.json android/app/google-services.json
+          echo "$KEYSTORE_BASE64" | grep -v -- '-----' | tr -d '\r\n ' | base64 -d > android/app/jarvis.jks
+          ls -l android/app/jarvis.jks
 
-      - name: Apply 5D Android settings
+      - name: Patch Android project
+        working-directory: five_d
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
         run: python3 ci/patch.py
 
       - name: Get packages
+        working-directory: five_d
         run: flutter pub get
 
       - name: Build APK
-        run: flutter build apk --release --split-per-abi
+        working-directory: five_d
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+        run: flutter build apk --release
 
       - uses: actions/upload-artifact@v4
         with:
           name: 5D-apk
-          path: five_d/build/app/outputs/flutter-apk/*.apk
+          path: five_d/build/app/outputs/flutter-apk/app-release.apk
+          
