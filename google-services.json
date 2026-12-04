@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "640141956076",
+    "project_id": "d-assistant-f894e",
+    "storage_bucket": "d-assistant-f894e.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:640141956076:android:2344e0008e6a67a12966c9",
+        "android_client_info": {
+          "package_name": "com.jarvis.companion"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCYggy01y73IJw_jkq7WgVTI9j0KWx24FE"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
